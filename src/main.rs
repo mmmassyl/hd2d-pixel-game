@@ -7,7 +7,7 @@ mod resources;
 mod sprites;
 
 use bevy::prelude::*;
-use components::*;
+use bevy::audio::AudioPlugin;
 use systems::*;
 use resources::*;
 
@@ -24,11 +24,14 @@ fn main() {
                 ..default()
             })
             .set(ImagePlugin::default_nearest())) // Pixel-perfect rendering
+        .add_plugins(AudioPlugin::default())
         .insert_resource(ClearColor(Color::srgb(0.1, 0.1, 0.15)))
         .insert_resource(GameState::default())
+        .insert_resource(GameConfig::default())
         .add_systems(Startup, (
             setup_camera,
-            setup_world,
+            setup_audio,
+            setup_menu,
             setup_player,
             setup_lighting,
         ))
@@ -39,6 +42,10 @@ fn main() {
             parallax_scrolling,
             update_lighting,
             handle_collisions,
+            menu_button_system,
+            audio_state_system,
+            update_minimap,
+            sound_button_system,
         ))
         .run();
 }

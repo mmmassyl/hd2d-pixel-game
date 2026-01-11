@@ -7,6 +7,10 @@ use bevy::prelude::*;
 pub struct GameState {
     pub is_paused: bool,
     pub current_map: String,
+    pub mode: AppMode,
+    pub world_loaded: bool,
+    pub volume: f32,
+    pub muted: bool,
     pub time_of_day: f32, // 0.0 - 24.0 hours
     pub day_night_cycle_speed: f32,
 }
@@ -16,11 +20,46 @@ impl Default for GameState {
         Self {
             is_paused: false,
             current_map: "village".to_string(),
+            mode: AppMode::Menu,
+            world_loaded: false,
+            volume: 1.0,
+            muted: false,
             time_of_day: 12.0, // Noon
             day_night_cycle_speed: 0.1, // Hours per second
         }
     }
 }
+
+/// Application mode (menu vs playing)
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum AppMode {
+    Menu,
+    Playing,
+}
+
+impl Default for AppMode {
+    fn default() -> Self {
+        AppMode::Menu
+    }
+}
+
+/// Audio handles for music and SFX
+#[derive(Resource)]
+pub struct AudioHandles {
+    pub menu_music: Handle<AudioSource>,
+    pub game_music: Handle<AudioSource>,
+    pub step_sfx: Handle<AudioSource>,
+}
+
+/// Current playing music entity
+#[derive(Resource, Default)]
+pub struct CurrentMusic {
+    pub entity: Option<Entity>,
+}
+
+/// Previous app mode to detect changes
+#[derive(Resource, Default)]
+pub struct PreviousMode(pub AppMode);
 
 /// Lighting configuration for HD-2D effects
 #[derive(Resource)]
@@ -73,8 +112,8 @@ impl Default for GameConfig {
     fn default() -> Self {
         Self {
             tile_size: 16.0,
-            map_width: 50,
-            map_height: 50,
+            map_width: 200,
+            map_height: 200,
             camera_smoothing: 5.0,
         }
     }
